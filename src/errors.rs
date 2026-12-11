@@ -1,7 +1,7 @@
 use axum::{
-    http::StatusCode,
-    response::{IntoResponse, Response},
+    Json, http::StatusCode, response::{IntoResponse, Response},
 };
+use serde_json::json;
 
 pub enum ApiError {
     Ok { message: String },
@@ -15,34 +15,50 @@ pub enum ApiError {
     UnprocessableEntity { message: String },
     TooManyRequests { message: String },
     InternalServerError { message: String },
+    UnsupportedContentType { message: String},
 }
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        match self {
-            ApiError::Ok { message } => (StatusCode::OK, message).into_response(),
-            ApiError::Created { message } => (StatusCode::CREATED, message).into_response(),
-            ApiError::BadRequest { message } => (StatusCode::BAD_REQUEST, message).into_response(),
+       let (status, message) = match self {
+            ApiError::Ok { message } => (StatusCode::OK, message),
+            ApiError::Created { message } => (StatusCode::CREATED, message),
+            ApiError::BadRequest { message } => (StatusCode::BAD_REQUEST, message),
             ApiError::Unauthorized { message } => {
-                (StatusCode::UNAUTHORIZED, message).into_response()
+                (StatusCode::UNAUTHORIZED, message)
             }
-            ApiError::Forbidden { message } => (StatusCode::FORBIDDEN, message).into_response(),
-            ApiError::NotFound { message } => (StatusCode::NOT_FOUND, message).into_response(),
-            ApiError::Conflict { message } => (StatusCode::CONFLICT, message).into_response(),
+            ApiError::Forbidden { message } => (StatusCode::FORBIDDEN, message),
+            ApiError::NotFound { message } => (StatusCode::NOT_FOUND, message),
+            ApiError::Conflict { message } => (StatusCode::CONFLICT, message),
             ApiError::UnprocessableEntity { message } => {
-                (StatusCode::UNPROCESSABLE_ENTITY, message).into_response()
+                (StatusCode::UNPROCESSABLE_ENTITY, message)
             }
             ApiError::NotAllowed { message } => (
                 StatusCode::METHOD_NOT_ALLOWED,
-                message.ok_or(String::from("Method not allowed")),
+                message.unwrap_or_else(|| String::from("Method not allowed")),
             )
-                .into_response(),
+                ,
             ApiError::TooManyRequests { message } => {
-                (StatusCode::TOO_MANY_REQUESTS, message).into_response()
+                (StatusCode::TOO_MANY_REQUESTS, message)
             }
             ApiError::InternalServerError { message } => {
-                (StatusCode::INTERNAL_SERVER_ERROR, message).into_response()
+                tracing::error!(message);
+                (StatusCode::INTERNAL_SERVER_ERROR, String::from("Internal server error while processing your request"))
+            },
+            ApiError::UnsupportedContentType { message } => {
+                (StatusCode::UNSUPPORTED_MEDIA_TYPE, message)
             }
-        }
+        };
+
+        (status, Json(json!({"error": message}))).into_response()
+    }
+
+        
+
+}
+
+impl From<sea_orm::DbErr> for ApiError {
+    fn from(value: sea_orm::DbErr) -> Self {
+        ApiError::BadRequest { message: value.to_string() }
     }
 }

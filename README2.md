@@ -19,57 +19,72 @@
 
 ## 1. Project structure
 
-The backend is a single Cargo workspace with one binary crate and one seed binary. No microservices, no workspace members in v1. Module organisation follows the modern Rust convention — named files instead of `mod.rs`, with sibling `.rs` files declaring submodules.
+**Stack:** Rust (edition 2024), axum 0.8, tower-http, tokio, SeaORM 2.0 on PostgreSQL, tracing.
+
+The backend is a Cargo workspace with two members: the application crate (root) and the `migration` crate. No microservices. Module organisation follows the modern Rust convention: named files instead of `mod.rs`, with a sibling `foo.rs` declaring the submodules in `foo/`.
+
+Files marked *(planned)* are part of the design but not written yet.
 
 ```
-nigerian-dev-survey/
-├── Cargo.toml
+dev-survey/
+├── Cargo.toml                      # Workspace root + application crate
 ├── Cargo.lock
-├── .env
-├── .env.example
-├── seed.json                       # Sections and questions definition
-├── migrations/
-│   ├── 20260101000001_create_updated_at_trigger.sql
-│   ├── 20260101000002_create_users.sql
-│   ├── 20260101000003_create_surveys.sql
-│   ├── 20260101000004_create_sections.sql
-│   ├── 20260101000005_create_questions.sql
-│   ├── 20260101000006_create_user_surveys.sql
-│   └── 20260101000007_create_responses.sql
+├── Makefile                        # dev / test / build / db-* shortcuts
+├── .env                            # DATABASE_URL, PORT, ADMIN_TOKEN (not committed)
+├── migration/                      # SeaORM migration crate (workspace member)
+│   ├── Cargo.toml
+│   └── src/
+│       ├── lib.rs                  # Migrator: ordered list of all migrations
+│       ├── main.rs                 # Migration CLI entry point
+│       ├── helpers.rs              # add_updated_at_trigger() helper
+│       ├── m20261024_234908_create_survey_table.rs
+│       ├── m20261025_004250_add_updated_at_trigger.rs
+│       ├── m20261025_010000_create_users_table.rs
+│       ├── m20261025_010100_create_sections_table.rs
+│       ├── m20261025_010200_create_questions_table.rs
+│       ├── m20261025_010300_create_user_surveys_table.rs
+│       ├── m20261025_010400_create_responses_table.rs
+│       └── m20261115_035124_survey_year.rs
 └── src/
-    ├── main.rs                     # Entry point — boots server, connects DB, builds router
-    ├── config.rs                   # Loads and validates environment variables
-    ├── state.rs                    # AppState definition
-    ├── errors.rs                   # AppError type and variant-to-status mapping
-    ├── router.rs                   # Top-level router assembly
-    ├── middleware.rs               # Declares middleware submodules
-    ├── middleware/
-    │   └── auth.rs                 # x-api-key extractor for admin routes
-    ├── models.rs                   # Declares models submodules
-    ├── models/
-    │   ├── user.rs
-    │   ├── survey.rs
-    │   ├── section.rs
-    │   ├── question.rs
-    │   ├── response.rs
-    │   └── user_survey.rs
-    ├── enums.rs                    # Declares enums submodules
-    ├── enums/
-    │   ├── keyed.rs                # NigerianState, JobRole, PrimaryLanguage
-    │   └── direct.rs               # AgeRange, Gender, EmploymentType, etc.
-    ├── handlers.rs                 # Declares handlers submodules
+    ├── main.rs                     # Entry point: tracing, env, DB, router, serve
+    ├── lib.rs                      # Declares the crate's top-level modules
+    ├── env_config.rs               # EnvConfig: loads environment variables
+    ├── state.rs                    # AppState + SharedState (Arc<AppState>)
+    ├── errors.rs                   # ApiError and its IntoResponse mapping
+    ├── db.rs                       # Declares db submodules
+    ├── db/
+    │   ├── config.rs               # connect_db(): pool, then migrations, then seed
+    │   ├── migration.rs            # run_migrations(): Migrator::up on startup
+    │   └── seeders.rs              # seed_db(): survey structure seeding
+    ├── seeds/                      # Seed data (JSON)
+    │   ├── survey_seed.json
+    │   ├── section_1_questions_seed.json
+    │   └── section_2_questions_seed.json
+    ├── entities.rs                 # Declares entity modules (generated)
+    ├── entities/                   # SeaORM entities, generated from the DB (dense format)
+    │   ├── prelude.rs
+    │   ├── surveys.rs
+    │   ├── sections.rs
+    │   ├── questions.rs
+    │   ├── responses.rs
+    │   ├── user_surveys.rs
+    │   └── users.rs
+    ├── enums/                      # Enum definitions (in progress)
+    ├── handlers.rs                 # all_routes(): router assembly, /api/v1 nesting, fallbacks, layers
     ├── handlers/
-    │   ├── meta.rs                 # GET /meta/enums
-    │   ├── surveys.rs              # Public survey endpoints
-    │   ├── responses.rs            # Answer submission and skip endpoints
-    │   ├── results.rs              # Public results endpoint
-    │   └── admin.rs                # Declares admin handler submodules
-    │   └── admin/
-    │       ├── surveys.rs          # Admin survey management
-    │       ├── results.rs          # Admin results view
-    │       └── users.rs            # Admin user management
-    ├── repository.rs               # Declares repository submodules
-    └── repository/
+    │   ├── survey.rs               # Public survey endpoints
+    │   ├── meta.rs                 # GET /meta/enums (planned)
+    │   ├── responses.rs            # Answer submission and skip endpoints (planned)
+    │   ├── results.rs              # Public results endpoint (planned)
+    │   ├── admin.rs                # Declares admin handler submodules (planned)
+    │   └── admin/                  # surveys.rs, results.rs, users.rs (planned)
+    ├── models.rs                   # (planned)
+    ├── models/                     # Domain types: QuestionKind, AnswerValue (planned)
+    ├── middleware.rs               # (planned)
+    ├── middleware/
+    │   └── auth.rs                 # x-api-key extractor for admin routes (planned)
+    ├── repository.rs               # (planned)
+    └── repository/                 # (planned)
         ├── users.rs                # User queries
         ├── surveys.rs              # Survey queries
         ├── sections.rs             # Section queries (read-only)
@@ -79,27 +94,50 @@ nigerian-dev-survey/
         └── results.rs              # Aggregation queries
 ```
 
-A seed binary lives at `src/bin/seed.rs`. It shares the same models, enums, and database connection logic as the main binary. It reads `seed.json`, connects to the database, and upserts sections and questions for a given survey slug. On re-run it deletes and re-seeds only the survey structure (surveys, sections, questions) — users and responses are never touched by the seed.
+There is no separate seed binary. On startup, `connect_db` builds the connection pool, runs all pending migrations, then calls `seed_db`. See [section 12](#12-seed-structure).
 
 **Layer responsibilities:**
 
-`handlers/` — Axum handler functions. Deserialise the request, call into `repository/`, serialise the response. No business logic beyond input validation.
+`handlers/`: axum handler functions. Deserialise the request, call into `repository/`, serialise the response. No business logic beyond input validation.
 
-`repository/` — All database interaction. Plain functions, no traits. SQLx queries live here. Functions return domain types or `AppError`. Transactions are managed here.
+`repository/`: all database interaction. Plain functions, no traits. SeaORM queries live here. Functions return domain types or `ApiError`. Transactions are managed here.
 
-`models/` — Rust structs that represent database rows. Read-side types only. Not used as request/response bodies directly — see section 8 for where those diverge.
+`entities/`: SeaORM entities (`Entity`, `Model`, `ActiveModel`, relations), one module per table. **Generated, never hand-edited**: custom logic goes in `repository/` or in separate `impl` blocks outside `entities/`. Not used as request/response bodies where the API shape diverges from the row (see section 8).
 
-`enums/` — All enum definitions. Single source of truth. Consumed by `/meta/enums` and by the repository layer for profile field mapping.
+`models/`: domain types that aren't database rows, such as `QuestionKind` and `AnswerValue` (section 4). Built from entity `Model`s in the repository layer.
 
-`errors.rs` — The single `AppError` type. All error paths in the application funnel through here.
+`enums/`: all enum definitions. Single source of truth. Consumed by `/meta/enums` and by the repository layer for profile field mapping.
+
+`errors.rs`: the single `ApiError` type. All error paths in the application funnel through here.
+
+### Development workflow
+
+The schema is migration-first:
+
+1. Write a migration in `migration/src/` and register it in `migration/src/lib.rs`. Never edit a migration that has already been applied; add a new one.
+2. Apply it: `make db-migrate`, or start the server, which runs pending migrations on boot.
+3. Regenerate entities: `make db-generate`, which runs `sea-orm-cli generate entity -o ./src/entities --entity-format dense --with-serde both`. The CLI recreates `src/entities/mod.rs`; delete it, because `src/entities.rs` already declares the modules.
+4. Use the entities in repository and handler code.
+
+Other `make` targets: `dev` (cargo watch + run), `test`, `build`, `db-migrate-down`.
 
 ---
 
 ## 2. Database schema
 
+The schema is defined by the SeaORM migrations in `migration/src/`, which are the source of truth. The SQL below is the equivalent DDL, kept as a readable reference for the target design.
+
+### Spec vs. current migrations
+
+The migrations do not yet fully match this spec. Outstanding differences:
+
+- `surveys`: no `published_at`, `welcome_message`, `thank_you_message`, or `estimated_minutes` columns yet.
+- `questions`: has `required` instead of `is_required`, and no `description` or `profile_field` columns yet.
+- `updated_at` triggers: only `surveys` has one. The `add_updated_at_trigger()` helper in `migration/src/helpers.rs` exists for the other tables but is not called yet.
+
 ### Conventions
 
-- All primary keys are `UUID` generated by PostgreSQL using `DEFAULT gen_random_uuid()`. The application uses `INSERT ... RETURNING id` to get the generated ID in the same query — no extra round-trip.
+- All primary keys are `UUID` generated by PostgreSQL using `DEFAULT gen_random_uuid()`. SeaORM's `ActiveModel::insert` leaves `id` as `NotSet`, lets the database generate it, and returns the full `Model` (Postgres `RETURNING`), so there is no extra round-trip.
 - All timestamps are `TIMESTAMPTZ` (timezone-aware). The application always works in UTC.
 - Snake_case for all table and column names.
 - Foreign keys have explicit `ON DELETE` rules on every constraint.
@@ -108,9 +146,9 @@ A seed binary lives at `src/bin/seed.rs`. It shares the same models, enums, and 
 
 ---
 
-### Migration 1 — trigger function
+### Trigger function
 
-The trigger function is defined once in the first migration and reused across all tables that carry `updated_at`:
+The trigger function is defined once in `m20261025_004250_add_updated_at_trigger` (raw SQL via `execute_unprepared`, because the query builder can't express functions or triggers) and reused across all tables that carry `updated_at`:
 
 ```sql
 CREATE OR REPLACE FUNCTION set_updated_at()
@@ -122,11 +160,11 @@ END;
 $$ LANGUAGE plpgsql;
 ```
 
-Each subsequent table migration that includes `updated_at` also creates its own trigger pointing to this function:
+Each table with `updated_at` gets its own trigger pointing to this function, named `<table>_set_updated_at`. Migrations create it with the `add_updated_at_trigger(manager, "<table>")` helper in `migration/src/helpers.rs`:
 
 ```sql
-CREATE TRIGGER set_updated_at
-BEFORE UPDATE ON <table_name>
+CREATE TRIGGER <table>_set_updated_at
+BEFORE UPDATE ON <table>
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
 
@@ -160,7 +198,7 @@ CREATE TABLE users (
     updated_at       TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
-CREATE TRIGGER set_updated_at
+CREATE TRIGGER users_set_updated_at
 BEFORE UPDATE ON users
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
@@ -179,6 +217,7 @@ CREATE TABLE surveys (
     status            TEXT NOT NULL DEFAULT 'draft'
                           CHECK (status IN ('draft', 'active', 'closed')),
     results_published BOOLEAN NOT NULL DEFAULT FALSE,
+    year              INTEGER NOT NULL,
     published_at      TIMESTAMPTZ,
     opens_at          TIMESTAMPTZ,
     closes_at         TIMESTAMPTZ,
@@ -188,8 +227,9 @@ CREATE TABLE surveys (
 
 CREATE INDEX idx_surveys_slug ON surveys (slug);
 CREATE INDEX idx_surveys_status ON surveys (status);
+CREATE UNIQUE INDEX idx_surveys_year ON surveys (year);
 
-CREATE TRIGGER set_updated_at
+CREATE TRIGGER surveys_set_updated_at
 BEFORE UPDATE ON surveys
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
@@ -215,7 +255,7 @@ CREATE TABLE sections (
 
 CREATE INDEX idx_sections_survey_id ON sections (survey_id);
 
-CREATE TRIGGER set_updated_at
+CREATE TRIGGER sections_set_updated_at
 BEFORE UPDATE ON sections
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
@@ -248,12 +288,12 @@ CREATE TABLE questions (
 CREATE INDEX idx_questions_survey_id ON questions (survey_id);
 CREATE INDEX idx_questions_section_id ON questions (section_id);
 
-CREATE TRIGGER set_updated_at
+CREATE TRIGGER questions_set_updated_at
 BEFORE UPDATE ON questions
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
 
-`description` is optional helper text displayed below the question text in the frontend. `is_required` replaces the previous `required` column — naming is consistent with the skip mechanic. `profile_field` is a nullable TEXT column populated via `seed.json`. When non-null, it identifies which column on the `users` table to update in the dual-write transaction. `survey_id` is a denormalisation for query convenience. `order_index` is unique across the entire survey.
+`description` is optional helper text displayed below the question text in the frontend. `is_required` replaces the previous `required` column — naming is consistent with the skip mechanic. `profile_field` is a nullable TEXT column populated from the section seed files in `src/seeds/`. When non-null, it identifies which column on the `users` table to update in the dual-write transaction. `survey_id` is a denormalisation for query convenience. `order_index` is unique across the entire survey.
 
 **Options JSONB shapes:**
 
@@ -333,7 +373,7 @@ CREATE INDEX idx_responses_survey_id ON responses (survey_id);
 CREATE INDEX idx_responses_question_id ON responses (question_id);
 CREATE INDEX idx_responses_user_id ON responses (user_id);
 
-CREATE TRIGGER set_updated_at
+CREATE TRIGGER responses_set_updated_at
 BEFORE UPDATE ON responses
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
@@ -358,13 +398,13 @@ FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
 ---
 
-### JSONB handling in SQLx
+### JSONB handling in SeaORM
 
-SQLx does not automatically serialise/deserialise JSONB columns into typed Rust structs. The pattern used throughout this project:
+The generated entities map JSONB columns to `Json` (an alias for `serde_json::Value`), not to typed structs. The pattern used throughout this project:
 
-- JSONB columns are mapped to `serde_json::Value` at the SQLx query boundary.
+- Entities keep JSONB fields as `Json`. They are generated and never hand-edited.
 - The repository function immediately deserialises the `Value` into a typed struct using `serde_json::from_value`.
-- On write, the typed struct is serialised to `serde_json::Value` using `serde_json::to_value` before being passed to the query.
+- On write, the typed struct is serialised to `serde_json::Value` using `serde_json::to_value` and set on the `ActiveModel`.
 
 This keeps the query layer simple and puts type safety in Rust where it belongs.
 
@@ -412,14 +452,14 @@ impl NigerianState {
 }
 
 impl FromStr for NigerianState {
-    type Err = AppError;
+    type Err = ApiError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
             "LA"  => Ok(Self::La),
             "RV"  => Ok(Self::Rv),
             "FCT" => Ok(Self::Fct),
-            _     => Err(AppError::InvalidEnumValue(s.to_string())),
+            _     => Err(ApiError::UnprocessableEntity { message: format!("Invalid enum value: {s}") }),
         }
     }
 }
@@ -429,13 +469,13 @@ The same pattern applies to `JobRole` and `PrimaryLanguage`.
 
 ### Direct enums
 
-Direct enums use SQLx's `rename_all` to ensure the stored string is always snake_case and independent of the Rust variant name. Renaming a variant in Rust does not change the stored value — the `rename_all` attribute is the authoritative mapping.
+Direct enums derive SeaORM's `DeriveActiveEnum` with `rename_all` to ensure the stored string is always snake_case and independent of the Rust variant name. Renaming a variant in Rust does not change the stored value, because the `rename_all` attribute is the authoritative mapping. `db_type = "Text"` matches the TEXT columns. No Postgres enum types are used.
 
 ```rust
 // enums/direct.rs
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, sqlx::Type)]
-#[sqlx(type_name = "text", rename_all = "snake_case")]
+#[derive(Debug, Clone, PartialEq, Eq, EnumIter, DeriveActiveEnum, Serialize, Deserialize)]
+#[sea_orm(rs_type = "String", db_type = "Text", rename_all = "snake_case")]
 #[serde(rename_all = "snake_case")]
 pub enum Gender {
     Male,
@@ -541,13 +581,13 @@ pub enum QuestionKind {
 fn build_question_kind(
     type_str: &str,
     options_json: Option<serde_json::Value>,
-) -> Result<QuestionKind, AppError> {
+) -> Result<QuestionKind, ApiError> {
     match type_str {
         "single_choice" => { /* deserialise options into Vec<QuestionOption> */ }
         "multi_choice"  => { /* deserialise options + min/max_selections */ }
         "scale"         => { /* deserialise min, max, min_label, max_label */ }
         "text"          => { /* deserialise max_length */ }
-        _ => Err(AppError::Internal(anyhow!("Unknown question type: {}", type_str)))
+        _ => Err(ApiError::InternalServerError { message: format!("Unknown question type: {type_str}") })
     }
 }
 ```
@@ -573,11 +613,11 @@ Answer validation pairs the question kind with the answer value. The compiler fo
 pub fn validate_answer(
     kind: &QuestionKind,
     answer: &AnswerValue,
-) -> Result<(), AppError> {
+) -> Result<(), ApiError> {
     match (kind, answer) {
         (QuestionKind::SingleChoice { options }, AnswerValue::SingleChoice { key }) => {
             if !options.iter().any(|o| &o.key == key) {
-                return Err(AppError::Validation("Key does not exist in options".into()));
+                return Err(ApiError::UnprocessableEntity { message: "Key does not exist in options".into() });
             }
             Ok(())
         }
@@ -585,15 +625,15 @@ pub fn validate_answer(
         (QuestionKind::MultiChoice { options, min_selections, max_selections },
          AnswerValue::MultiChoice { keys }) => {
             if keys.len() < *min_selections as usize {
-                return Err(AppError::Validation(
-                    format!("Must select at least {} option(s)", min_selections)
-                ));
+                return Err(ApiError::UnprocessableEntity {
+                    message: format!("Must select at least {} option(s)", min_selections),
+                });
             }
             if let Some(max) = max_selections {
                 if keys.len() > *max as usize {
-                    return Err(AppError::Validation(
-                        format!("Cannot select more than {} options", max)
-                    ));
+                    return Err(ApiError::UnprocessableEntity {
+                        message: format!("Cannot select more than {} options", max),
+                    });
                 }
             }
             let has_duplicate = {
@@ -601,13 +641,13 @@ pub fn validate_answer(
                 keys.iter().any(|k| !seen.insert(k))
             };
             if has_duplicate {
-                return Err(AppError::Validation("Duplicate keys in answer".into()));
+                return Err(ApiError::UnprocessableEntity { message: "Duplicate keys in answer".into() });
             }
             for key in keys {
                 if !options.iter().any(|o| &o.key == key) {
-                    return Err(AppError::Validation(
-                        format!("Invalid key: {}", key)
-                    ));
+                    return Err(ApiError::UnprocessableEntity {
+                        message: format!("Invalid key: {}", key),
+                    });
                 }
             }
             Ok(())
@@ -615,29 +655,29 @@ pub fn validate_answer(
 
         (QuestionKind::Scale { min, max, .. }, AnswerValue::Scale { value }) => {
             if value < min || value > max {
-                return Err(AppError::Validation(
-                    format!("Value must be between {} and {}", min, max)
-                ));
+                return Err(ApiError::UnprocessableEntity {
+                    message: format!("Value must be between {} and {}", min, max),
+                });
             }
             Ok(())
         }
 
         (QuestionKind::Text { max_length }, AnswerValue::Text { value }) => {
             if value.is_empty() {
-                return Err(AppError::Validation("Answer cannot be empty".into()));
+                return Err(ApiError::UnprocessableEntity { message: "Answer cannot be empty".into() });
             }
             if let Some(max) = max_length {
                 if value.len() > *max as usize {
-                    return Err(AppError::Validation(
-                        format!("Answer exceeds {} character limit", max)
-                    ));
+                    return Err(ApiError::UnprocessableEntity {
+                        message: format!("Answer exceeds {} character limit", max),
+                    });
                 }
             }
             Ok(())
         }
 
         // Mismatched kind and answer — should never happen if the frontend is correct
-        _ => Err(AppError::Validation("Answer type does not match question type".into())),
+        _ => Err(ApiError::UnprocessableEntity { message: "Answer type does not match question type".into() }),
     }
 }
 ```
@@ -649,93 +689,82 @@ pub fn validate_answer(
 ```rust
 // state.rs
 
-#[derive(Clone)]
 pub struct AppState {
-    pub db:     PgPool,
-    pub config: Arc<Config>,
+    pub db:     DatabaseConnection,
+    pub config: EnvConfig,
 }
+
+pub type SharedState = Arc<AppState>;
 ```
 
 ```rust
-// config.rs
+// env_config.rs
 
-#[derive(Debug, Clone)]
-pub struct Config {
-    pub database_url: String,
-    pub admin_token:  String,
-    pub server_port:  u16,
+pub struct EnvConfig {
+    pub database_url: String, // DATABASE_URL (required)
+    pub port:         u16,    // PORT (defaults to 4000)
+    pub admin_token:  String, // ADMIN_TOKEN (required)
 }
 
-impl Config {
-    pub fn from_env() -> Result<Self, anyhow::Error> {
-        // loads from environment via dotenvy
+impl EnvConfig {
+    pub fn parse() -> Self {
+        // reads env vars (loaded from .env by dotenvy in main.rs); panics on missing/invalid values
     }
 }
 ```
 
-`AppState` is constructed once in `main.rs` and passed to the router. `PgPool` is cheaply cloneable — Axum clones `AppState` per request, but the pool is reference-counted internally by SQLx.
+`AppState` is constructed once in `main.rs`, wrapped in an `Arc` (`SharedState`), and attached with `.with_state(state)`. Until then, every router is typed `Router<SharedState>`. Handlers extract it with `State(state): State<SharedState>`. Cloning the `Arc` per request is cheap: it copies a pointer, not the data. `DatabaseConnection` is SeaORM's connection pool. `connect_db` in `db/config.rs` configures it (20 max / 2 min connections, 5s connect and acquire timeouts).
 
 ---
 
 ## 6. Error handling strategy
 
-All errors funnel through a single `AppError` type. Every handler returns `Result<impl IntoResponse, AppError>`. The `?` operator propagates errors to the handler boundary.
+All errors funnel through a single `ApiError` type in `errors.rs`. Every handler returns `Result<T, ApiError>` where `T: IntoResponse` (e.g. `Json<...>`). The `?` operator propagates errors to the handler boundary.
 
 ```rust
 // errors.rs
 
-#[derive(Debug, thiserror::Error)]
-pub enum AppError {
-    #[error("Not found: {0}")]
-    NotFound(String),
-
-    #[error("Unauthorised")]
-    Unauthorised,
-
-    #[error("Forbidden: {0}")]
-    Forbidden(String),
-
-    #[error("Conflict: {0}")]
-    Conflict(String),
-
-    #[error("Validation error: {0}")]
-    Validation(String),
-
-    #[error("Invalid enum value: {0}")]
-    InvalidEnumValue(String),
-
-    #[error("Invalid state transition: {0}")]
-    InvalidTransition(String),
-
-    #[error("Database error: {0}")]
-    Database(#[from] sqlx::Error),
-
-    #[error("Internal error: {0}")]
-    Internal(#[from] anyhow::Error),
+pub enum ApiError {
+    Ok { message: String },
+    Created { message: String },
+    BadRequest { message: String },
+    Unauthorized { message: String },
+    Forbidden { message: String },
+    NotFound { message: String },
+    NotAllowed { message: Option<String> },
+    Conflict { message: String },
+    UnprocessableEntity { message: String },
+    TooManyRequests { message: String },
+    InternalServerError { message: String },
 }
+
+impl IntoResponse for ApiError { /* variant -> (StatusCode, message) */ }
+
+impl From<sea_orm::DbErr> for ApiError { /* lets `?` convert DB errors */ }
 ```
 
-Each variant maps to an HTTP status code and a standard JSON error body:
+Each variant maps to an HTTP status code:
 
-| Variant | Status |
-|---|---|
-| `NotFound` | 404 |
-| `Unauthorised` | 401 |
-| `Forbidden` | 403 |
-| `Conflict` | 409 |
-| `Validation` | 422 |
-| `InvalidEnumValue` | 422 |
-| `InvalidTransition` | 422 |
-| `Database` | 500 (logged, detail hidden from response) |
-| `Internal` | 500 (logged, detail hidden from response) |
+| Variant | Status | Used for |
+|---|---|---|
+| `BadRequest` | 400 | Malformed requests |
+| `Unauthorized` | 401 | Missing or wrong `x-api-key` |
+| `Forbidden` | 403 | |
+| `NotFound` | 404 | Unknown resource; also the router's fallback for unknown paths |
+| `NotAllowed` | 405 | The router's method-not-allowed fallback |
+| `Conflict` | 409 | |
+| `UnprocessableEntity` | 422 | Answer validation, invalid enum values, invalid status transitions |
+| `TooManyRequests` | 429 | |
+| `InternalServerError` | 500 | Unexpected failures. Logged with `tracing::error!`; detail hidden from the response |
+| `Ok` / `Created` | 200 / 201 | |
 
-**Standard error response shape:**
+`DbErr` converts to `ApiError` through `From<DbErr>`, so handlers can use `?` directly on SeaORM calls. Unexpected database errors should be logged and returned as a 500 with a generic message, never with the raw database error. Database errors that represent expected failure cases, such as unique constraint violations or not-found, are caught in the repository layer and converted to the appropriate variant (`Conflict`, `NotFound`). The handler never sees a raw `DbErr` for expected failures.
+
+**Error response shape:** currently the plain-text `message` with the variant's status code. Target shape:
 
 ```json
 { "error": "Human-readable error message" }
 ```
-
-Database errors that represent expected failure cases — unique constraint violations, not-found — are caught in the repository layer and converted to the appropriate `AppError` variant. The handler never sees a raw `sqlx::Error` for expected failures.
 
 ---
 
@@ -749,6 +778,8 @@ Database errors that represent expected failure cases — unique constraint viol
 - Timestamps in responses are ISO 8601 strings in UTC.
 - UUIDs are strings in standard hyphenated format.
 - Admin endpoints require an `x-api-key` header on every request.
+- All paths below are relative to the `/api/v1` prefix. `handlers::all_routes()` nests every route group under it (e.g. `GET /api/v1/surveys/:slug`). Route modules define paths without the prefix. Paths are written as `:slug` here; in axum 0.8 route definitions the syntax is `/surveys/{slug}`.
+- Unknown paths return `404` and wrong methods return `405`, via the router's fallbacks.
 
 ---
 
@@ -832,7 +863,7 @@ Generate once:
 openssl rand -hex 32
 ```
 
-The auth middleware is a custom Axum extractor implementing `FromRequestParts`. It reads the `x-api-key` header and compares it to `config.admin_token` using constant-time comparison to prevent timing attacks:
+The auth middleware is a custom Axum extractor implementing `FromRequestParts`. It reads the `x-api-key` header and compares it to `config.admin_token` using constant-time comparison to prevent timing attacks. The `SharedState: FromRef<S>` bound lets it read the app state from any router state type that contains it:
 
 ```rust
 // middleware/auth.rs
@@ -841,17 +872,16 @@ pub struct AdminAuth;
 
 impl<S> FromRequestParts<S> for AdminAuth
 where
+    SharedState: FromRef<S>,
     S: Send + Sync,
 {
-    type Rejection = AppError;
+    type Rejection = ApiError;
 
     async fn from_request_parts(
         parts: &mut Parts,
         state: &S,
     ) -> Result<Self, Self::Rejection> {
-        let State(app_state) = State::<AppState>::from_request_parts(parts, state)
-            .await
-            .map_err(|_| AppError::Internal(anyhow::anyhow!("State extraction failed")))?;
+        let app_state = SharedState::from_ref(state);
 
         let provided = parts
             .headers
@@ -860,7 +890,9 @@ where
             .unwrap_or("");
 
         if !constant_time_eq(provided.as_bytes(), app_state.config.admin_token.as_bytes()) {
-            return Err(AppError::Unauthorised);
+            return Err(ApiError::Unauthorized {
+                message: String::from("Invalid or missing API key"),
+            });
         }
 
         Ok(AdminAuth)
@@ -874,7 +906,7 @@ Handlers that require admin auth add `AdminAuth` as an extractor parameter. Its 
 
 ## 10. Profile dual-write logic
 
-Certain questions map to profile fields on the `users` table. The mapping is driven by the `profile_field` column on the `questions` table — populated via `seed.json`, read at runtime by the repository. No hardcoded UUIDs.
+Certain questions map to profile fields on the `users` table. The mapping is driven by the `profile_field` column on the `questions` table — populated from the section seed files in `src/seeds/`, read at runtime by the repository. No hardcoded UUIDs.
 
 ### `ProfileField` enum
 
@@ -896,7 +928,7 @@ pub enum ProfileField {
 }
 
 impl FromStr for ProfileField {
-    type Err = AppError;
+    type Err = ApiError;
 
     fn from_str(s: &str) -> Result<Self, Self::Err> {
         match s {
@@ -911,7 +943,7 @@ impl FromStr for ProfileField {
             "work_arrangement" => Ok(Self::WorkArrangement),
             "nysc_status"      => Ok(Self::NyscStatus),
             "earning_currency" => Ok(Self::EarningCurrency),
-            _ => Err(AppError::Internal(anyhow!("Unknown profile field: {}", s))),
+            _ => Err(ApiError::InternalServerError { message: format!("Unknown profile field: {s}") }),
         }
     }
 }
@@ -925,10 +957,10 @@ All writes for a single response submission happen in one transaction. If any st
 // repository/responses.rs (pseudocode)
 
 pub async fn upsert_response(
-    pool: &PgPool,
+    db: &DatabaseConnection,
     payload: UpsertResponsePayload,
-) -> Result<UpsertResponseResult, AppError> {
-    let mut tx = pool.begin().await?;
+) -> Result<UpsertResponseResult, ApiError> {
+    let txn = db.begin().await?; // DatabaseTransaction: pass &txn to every query below
 
     // 1. Fetch the question to get type, options, and profile_field
     // 2. Validate the answer against the question kind
@@ -938,7 +970,7 @@ pub async fn upsert_response(
     // 6. Check if this is the last question (highest order_index for the survey)
     // 7. If last, set user_surveys status = 'complete' and completed_at = NOW()
 
-    tx.commit().await?;
+    txn.commit().await?; // dropping txn without commit rolls back
 
     Ok(UpsertResponseResult { survey_complete: is_last })
 }
@@ -954,17 +986,17 @@ Skipping is handled by a dedicated endpoint — `POST /surveys/:slug/skip`. It d
 // repository/user_surveys.rs (pseudocode)
 
 pub async fn skip_question(
-    pool: &PgPool,
+    db: &DatabaseConnection,
     payload: SkipQuestionPayload,
-) -> Result<SkipResult, AppError> {
-    let mut tx = pool.begin().await?;
+) -> Result<SkipResult, ApiError> {
+    let txn = db.begin().await?; // DatabaseTransaction: pass &txn to every query below
 
     // 1. Fetch the question — verify it belongs to this survey and is_required = false
     // 2. Advance current_question_order on user_surveys
     // 3. Check if this is the last question
     // 4. If last, set user_surveys status = 'complete' and completed_at = NOW()
 
-    tx.commit().await?;
+    txn.commit().await?; // dropping txn without commit rolls back
 
     Ok(SkipResult { survey_complete: is_last })
 }
@@ -976,82 +1008,105 @@ pub async fn skip_question(
 
 ## 12. Seed structure
 
-The seed binary lives at `src/bin/seed.rs`. It reads `seed.json`, connects to the database using the same `Config` and `PgPool` setup as the main binary, and upserts the survey structure.
+Seeding runs automatically on server startup. `connect_db` (`src/db/config.rs`) runs pending migrations and then calls `seed_db` (`src/db/seeders.rs`). There is no separate seed binary.
 
-**Re-seed behaviour:** On re-run, the seed deletes all sections and questions for the target survey (cascade handles child records), then re-inserts from `seed.json`. The survey row itself is upserted on `slug`. Users and responses are never touched.
+**Current behaviour:** `seed_db` looks up the survey for the current year with `Survey::find_by_year`, a finder that the dense entity format generates for the unique `year` column. If none exists, it inserts one with slug `nds-{year}`, title `Nigeria Developer Survey {year}`, `opens_at` 30 days from now, and `closes_at` 90 days from now. If the survey already exists, nothing happens.
+
+**Planned behaviour (sections and questions):** on every run, delete all sections and questions for the current survey (cascade handles child records), then re-insert them from the JSON files in `src/seeds/`. The survey-row check must not gate this step, or edits to the seed files would never be applied. Users and responses are never touched.
 
 **Seed order:** Survey → Sections → Questions. Each step depends on the previous.
 
-### `seed.json` shape
+### Seed files
+
+Seed data lives in `src/seeds/`, split into one survey file plus one file per section:
+
+| File | Contents |
+|---|---|
+| `survey_seed.json` | Survey-level fields and the ordered list of section files. Not read yet; the survey row is currently built in code. |
+| `section_N_questions_seed.json` | One section (`title`, `description`, `order_index`) and its `questions`. |
+
+`survey_seed.json`:
 
 ```json
 {
   "slug": "nds-2026",
   "title": "Nigeria Developer Survey 2026",
+  "status": "draft",
+  "opens_at": null,
+  "closes_at": null,
   "welcome_message": "Welcome! This survey takes about 10 minutes and helps map the Nigerian developer ecosystem.",
   "thank_you_message": "Thank you for participating. Results will be published later this year.",
   "estimated_minutes": 10,
   "sections": [
+    "section_1_questions_seed.json",
+    "section_2_questions_seed.json"
+  ]
+}
+```
+
+`section_2_questions_seed.json` is currently a placeholder copy of section 1 (same title and `order_index`). Give it its own content and `order_index: 2` before section seeding is implemented, or the `(survey_id, order_index)` unique constraint will reject it.
+
+### Section file shape
+
+```json
+{
+  "title": "About You",
+  "description": "Tell us about yourself and your background.",
+  "order_index": 1,
+  "questions": [
     {
-      "title": "About You",
-      "description": "Tell us about yourself and your background.",
+      "text": "What is your primary job role?",
+      "description": "Select the role that best describes your main day-to-day work.",
+      "type": "single_choice",
+      "is_required": true,
       "order_index": 1,
-      "questions": [
-        {
-          "text": "What is your primary job role?",
-          "description": "Select the role that best describes your main day-to-day work.",
-          "type": "single_choice",
-          "is_required": true,
-          "order_index": 1,
-          "profile_field": "job_role",
-          "options": [
-            { "key": "BE", "label": "Backend Engineer" },
-            { "key": "FE", "label": "Frontend Engineer" },
-            { "key": "FS", "label": "Fullstack Engineer" }
-          ]
-        },
-        {
-          "text": "Which state are you based in?",
-          "description": null,
-          "type": "single_choice",
-          "is_required": true,
-          "order_index": 2,
-          "profile_field": "state",
-          "options": [
-            { "key": "LA", "label": "Lagos" },
-            { "key": "FCT", "label": "Abuja" },
-            { "key": "RV", "label": "Rivers" }
-          ]
-        },
-        {
-          "text": "How would you rate your satisfaction with the Nigerian developer ecosystem?",
-          "description": "1 = Very unsatisfied, 10 = Very satisfied",
-          "type": "scale",
-          "is_required": false,
-          "order_index": 3,
-          "profile_field": null,
-          "options": {
-            "min": 1,
-            "max": 10,
-            "min_label": "Very unsatisfied",
-            "max_label": "Very satisfied"
-          }
-        },
-        {
-          "text": "What is one thing you wish more people knew about being a developer in Nigeria?",
-          "description": null,
-          "type": "text",
-          "is_required": false,
-          "order_index": 4,
-          "profile_field": null,
-          "options": {
-            "max_length": 500
-          }
-        }
+      "profile_field": "job_role",
+      "options": [
+        { "key": "BE", "label": "Backend Engineer" },
+        { "key": "FE", "label": "Frontend Engineer" },
+        { "key": "FS", "label": "Fullstack Engineer" }
       ]
+    },
+    {
+      "text": "Which state are you based in?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 2,
+      "profile_field": "state",
+      "options": [
+        { "key": "LA", "label": "Lagos" },
+        { "key": "FCT", "label": "Abuja" },
+        { "key": "RV", "label": "Rivers" }
+      ]
+    },
+    {
+      "text": "How would you rate your satisfaction with the Nigerian developer ecosystem?",
+      "description": "1 = Very unsatisfied, 10 = Very satisfied",
+      "type": "scale",
+      "is_required": false,
+      "order_index": 3,
+      "profile_field": null,
+      "options": {
+        "min": 1,
+        "max": 10,
+        "min_label": "Very unsatisfied",
+        "max_label": "Very satisfied"
+      }
+    },
+    {
+      "text": "What is one thing you wish more people knew about being a developer in Nigeria?",
+      "description": null,
+      "type": "text",
+      "is_required": false,
+      "order_index": 4,
+      "profile_field": null,
+      "options": {
+        "max_length": 500
+      }
     }
   ]
 }
 ```
 
-`profile_field` is `null` for questions that do not update the user profile. The seed binary parses this and writes it directly to the `profile_field` column on the `questions` table.
+`profile_field` is `null` for questions that do not update the user profile. The seeder will write it directly to the `profile_field` column on the `questions` table, once that column exists (see "Spec vs. current migrations" in section 2).

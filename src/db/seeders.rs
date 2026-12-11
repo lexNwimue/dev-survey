@@ -24,7 +24,7 @@ pub async fn seed_db(db: &DatabaseConnection) -> Result<(), DbErr> {
 
         let survey = new_survey.insert(db).await?;
 
-        println!("Insert survey {:?}", survey);
+        tracing::debug!("Insert survey {:?}", survey);
     }
     Ok(())
 }

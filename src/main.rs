@@ -1,10 +1,14 @@
 use std::sync::Arc;
 
 use dev_survey::{db::config::connect_db, env_config, handlers, state::AppState};
+use tracing::Level;
 
 #[tokio::main]
 async fn main() {
-    println!("Starting server...🕙");
+
+    tracing_subscriber::fmt().with_max_level(Level::INFO).init();
+
+    tracing::info!("Starting server...🕙");
     dotenvy::dotenv().expect("env file not found");
 
     let config = env_config::EnvConfig::parse();
@@ -15,9 +19,11 @@ async fn main() {
 
     let state = Arc::new(AppState { config, db });
 
-    let app = handlers::all_routes();
+    let port = state.config.port;
 
-    let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{}", state.config.port))
+    let app = handlers::all_routes().with_state(state);
+
+    let listener = tokio::net::TcpListener::bind(format!("127.0.0.1:{}", port))
         .await
         .unwrap();
     axum::serve(listener, app).await.unwrap();

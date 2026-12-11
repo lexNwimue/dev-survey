@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use crate::{errors::ApiError, handlers::survey::survey_routes};
+use crate::{errors::ApiError, handlers::survey::survey_routes, state::SharedState};
 use axum::{
     Router,
     http::{StatusCode, Uri},
@@ -12,9 +12,11 @@ use tower_http::{
 
 pub mod survey;
 
-pub fn all_routes() -> Router {
+pub fn all_routes() -> Router<SharedState> {
+
+    let api: Router<SharedState> = Router::new().merge(survey_routes());
     Router::new()
-        .merge(survey_routes())
+        .nest("/api/v1", api)
         .method_not_allowed_fallback(method_fallback_route)
         .fallback(fallback_route)
         .layer(
