@@ -1,0 +1,109 @@
+{
+  "title": "Work & Employment",
+  "description": "Tell us about your current work as a developer.",
+  "order_index": 2,
+  "questions": [
+    {
+      "text": "What is your primary job role?",
+      "description": "Select the role that best describes your main day-to-day work.",
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 6,
+      "profile_field": "job_role",
+      "options": [
+        { "key": "BE",  "label": "Backend Engineer" },
+        { "key": "FE",  "label": "Frontend Engineer" },
+        { "key": "FS",  "label": "Fullstack Engineer" },
+        { "key": "MB",  "label": "Mobile Engineer" },
+        { "key": "DO",  "label": "DevOps / Cloud / SRE" },
+        { "key": "DS",  "label": "Data Scientist / ML Engineer" },
+        { "key": "DE",  "label": "Data Engineer" },
+        { "key": "QA",  "label": "QA / Test Engineer" },
+        { "key": "SEC", "label": "Security Engineer" },
+        { "key": "BC",  "label": "Blockchain / Web3 Engineer" },
+        { "key": "EM",  "label": "Engineering Manager / Tech Lead" },
+        { "key": "ST",  "label": "Student" },
+        { "key": "OTH", "label": "Other" }
+      ]
+    },
+    {
+      "text": "What best describes your current employment?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 7,
+      "profile_field": "employment_type",
+      "options": [
+        { "key": "full_time",  "label": "Employed full-time" },
+        { "key": "part_time",  "label": "Employed part-time" },
+        { "key": "freelance",  "label": "Freelance / Contract" },
+        { "key": "founder",    "label": "Founder / Self-employed" },
+        { "key": "intern",     "label": "Intern / Apprentice" },
+        { "key": "unemployed", "label": "Not currently employed" },
+        { "key": "student",    "label": "Full-time student" }
+      ]
+    },
+    {
+      "text": "What is your current work arrangement?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 8,
+      "profile_field": "work_arrangement",
+      "options": [
+        { "key": "remote", "label": "Remote" },
+        { "key": "hybrid", "label": "Hybrid" },
+        { "key": "onsite", "label": "On-site" }
+      ]
+    },
+    {
+      "text": "Where is your employer or main client based?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 9,
+      "profile_field": null,
+      "options": [
+        { "key": "nigeria",        "label": "Nigeria" },
+        { "key": "africa",         "label": "Elsewhere in Africa" },
+        { "key": "europe",         "label": "Europe / UK" },
+        { "key": "north_america",  "label": "North America" },
+        { "key": "other",          "label": "Other" },
+        { "key": "not_applicable", "label": "Not applicable" }
+      ]
+    },
+    {
+      "text": "Which currencies do you earn in?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 10,
+      "profile_field": "earning_currency",
+      "options": [
+        { "key": "naira_only",     "label": "Naira only" },
+        { "key": "mostly_naira",   "label": "Mostly naira, some foreign currency" },
+        { "key": "mostly_foreign", "label": "Mostly foreign currency, some naira" },
+        { "key": "foreign_only",   "label": "Foreign currency only" },
+        { "key": "not_earning",    "label": "Not currently earning" }
+      ]
+    },
+    {
+      "text": "What is your monthly take-home pay, in naira equivalent?",
+      "description": "Optional. Convert foreign earnings at the rate you actually receive.",
+      "type": "single_choice",
+      "is_required": false,
+      "order_index": 11,
+      "profile_field": null,
+      "options": [
+        { "key": "under_100k",        "label": "Under ₦100,000" },
+        { "key": "r100k_300k",        "label": "₦100,000 – ₦300,000" },
+        { "key": "r300k_600k",        "label": "₦300,000 – ₦600,000" },
+        { "key": "r600k_1m",          "label": "₦600,000 – ₦1,000,000" },
+        { "key": "r1m_2m",            "label": "₦1,000,000 – ₦2,000,000" },
+        { "key": "r2m_5m",            "label": "₦2,000,000 – ₦5,000,000" },
+        { "key": "over_5m",           "label": "Over ₦5,000,000" },
+        { "key": "prefer_not_to_say", "label": "Prefer not to say" }
+      ]
+    }
+  ]
+}

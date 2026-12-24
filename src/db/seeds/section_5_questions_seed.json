@@ -1,0 +1,84 @@
+{
+  "title": "The Ecosystem",
+  "description": "Tell us what it's like to be a developer in Nigeria.",
+  "order_index": 5,
+  "questions": [
+    {
+      "text": "How satisfied are you with the Nigerian developer ecosystem?",
+      "description": null,
+      "type": "scale",
+      "is_required": false,
+      "order_index": 23,
+      "profile_field": null,
+      "options": {
+        "min": 1,
+        "max": 10,
+        "min_label": "Very unsatisfied",
+        "max_label": "Very satisfied"
+      }
+    },
+    {
+      "text": "What are the biggest challenges you face as a developer?",
+      "description": "Select up to three.",
+      "type": "multi_choice",
+      "is_required": true,
+      "order_index": 24,
+      "profile_field": null,
+      "options": {
+        "options": [
+          { "key": "power",      "label": "Unreliable power supply" },
+          { "key": "internet",   "label": "Poor or expensive internet" },
+          { "key": "pay",        "label": "Low pay" },
+          { "key": "forex",      "label": "Receiving foreign payments / forex" },
+          { "key": "jobs",       "label": "Finding good jobs" },
+          { "key": "mentorship", "label": "Lack of mentorship" },
+          { "key": "equipment",  "label": "Cost of equipment" },
+          { "key": "security",   "label": "Security / police harassment" },
+          { "key": "other",      "label": "Other" }
+        ],
+        "min_selections": 1,
+        "max_selections": 3
+      }
+    },
+    {
+      "text": "Are you planning to relocate abroad in the next two years?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 25,
+      "profile_field": null,
+      "options": [
+        { "key": "already_abroad", "label": "I already live abroad" },
+        { "key": "actively",       "label": "Yes, actively working on it" },
+        { "key": "considering",    "label": "Considering it" },
+        { "key": "no",             "label": "No, I plan to stay" },
+        { "key": "unsure",         "label": "Not sure" }
+      ]
+    },
+    {
+      "text": "How likely are you to recommend a tech career to a young Nigerian?",
+      "description": null,
+      "type": "scale",
+      "is_required": false,
+      "order_index": 26,
+      "profile_field": null,
+      "options": {
+        "min": 0,
+        "max": 10,
+        "min_label": "Not at all likely",
+        "max_label": "Extremely likely"
+      }
+    },
+    {
+      "text": "What is one thing you wish more people knew about being a developer in Nigeria?",
+      "description": null,
+      "type": "text",
+      "is_required": false,
+      "order_index": 27,
+      "profile_field": null,
+      "options": {
+        "max_length": 500
+      }
+    }
+  ]
+}

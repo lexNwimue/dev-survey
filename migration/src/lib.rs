@@ -10,6 +10,7 @@ mod m20261025_010300_create_user_surveys_table;
 mod m20261025_010400_create_responses_table;
 mod m20261115_035124_survey_year;
 mod m20261211_030026_add_profile_column_to_users;
+mod m20261224_035721_questions_add_profile_field_and_description;
 
 pub struct Migrator;
 
@@ -26,6 +27,7 @@ impl MigratorTrait for Migrator {
             Box::new(m20261025_010400_create_responses_table::Migration),
             Box::new(m20261115_035124_survey_year::Migration),
             Box::new(m20261211_030026_add_profile_column_to_users::Migration),
+            Box::new(m20261224_035721_questions_add_profile_field_and_description::Migration),
         ]
     }
 }

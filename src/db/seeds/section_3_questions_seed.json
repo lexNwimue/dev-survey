@@ -1,0 +1,146 @@
+{
+  "title": "Tech Stack",
+  "description": "Tell us about the tools and technologies you use.",
+  "order_index": 3,
+  "questions": [
+    {
+      "text": "What is your primary programming language?",
+      "description": "The language you use most in your day-to-day work.",
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 12,
+      "profile_field": "primary_language",
+      "options": [
+        { "key": "JS",  "label": "JavaScript / TypeScript" },
+        { "key": "PY",  "label": "Python" },
+        { "key": "JV",  "label": "Java" },
+        { "key": "KT",  "label": "Kotlin" },
+        { "key": "PHP", "label": "PHP" },
+        { "key": "GO",  "label": "Go" },
+        { "key": "RS",  "label": "Rust" },
+        { "key": "CS",  "label": "C#" },
+        { "key": "CPP", "label": "C / C++" },
+        { "key": "SW",  "label": "Swift" },
+        { "key": "DT",  "label": "Dart" },
+        { "key": "RB",  "label": "Ruby" },
+        { "key": "SOL", "label": "Solidity" },
+        { "key": "OTH", "label": "Other" }
+      ]
+    },
+    {
+      "text": "Which other languages do you use regularly?",
+      "description": null,
+      "type": "multi_choice",
+      "is_required": false,
+      "order_index": 13,
+      "profile_field": null,
+      "options": {
+        "options": [
+          { "key": "JS",  "label": "JavaScript / TypeScript" },
+          { "key": "PY",  "label": "Python" },
+          { "key": "JV",  "label": "Java" },
+          { "key": "KT",  "label": "Kotlin" },
+          { "key": "PHP", "label": "PHP" },
+          { "key": "GO",  "label": "Go" },
+          { "key": "RS",  "label": "Rust" },
+          { "key": "CS",  "label": "C#" },
+          { "key": "CPP", "label": "C / C++" },
+          { "key": "SW",  "label": "Swift" },
+          { "key": "DT",  "label": "Dart" },
+          { "key": "RB",  "label": "Ruby" },
+          { "key": "SOL", "label": "Solidity" },
+          { "key": "OTH", "label": "Other" }
+        ],
+        "min_selections": 0,
+        "max_selections": null
+      }
+    },
+    {
+      "text": "Which frameworks and libraries do you use regularly?",
+      "description": null,
+      "type": "multi_choice",
+      "is_required": false,
+      "order_index": 14,
+      "profile_field": null,
+      "options": {
+        "options": [
+          { "key": "react",        "label": "React" },
+          { "key": "nextjs",       "label": "Next.js" },
+          { "key": "vue",          "label": "Vue / Nuxt" },
+          { "key": "angular",      "label": "Angular" },
+          { "key": "node_express", "label": "Node.js / Express / NestJS" },
+          { "key": "django",       "label": "Django" },
+          { "key": "fastapi",      "label": "FastAPI / Flask" },
+          { "key": "spring",       "label": "Spring Boot" },
+          { "key": "laravel",      "label": "Laravel" },
+          { "key": "dotnet",       "label": ".NET" },
+          { "key": "flutter",      "label": "Flutter" },
+          { "key": "react_native", "label": "React Native" },
+          { "key": "other",        "label": "Other" }
+        ],
+        "min_selections": 0,
+        "max_selections": null
+      }
+    },
+    {
+      "text": "Which databases do you use regularly?",
+      "description": null,
+      "type": "multi_choice",
+      "is_required": false,
+      "order_index": 15,
+      "profile_field": null,
+      "options": {
+        "options": [
+          { "key": "postgres",   "label": "PostgreSQL" },
+          { "key": "mysql",      "label": "MySQL / MariaDB" },
+          { "key": "mongodb",    "label": "MongoDB" },
+          { "key": "redis",      "label": "Redis" },
+          { "key": "sqlite",     "label": "SQLite" },
+          { "key": "firebase",   "label": "Firebase / Firestore" },
+          { "key": "sql_server", "label": "SQL Server" },
+          { "key": "other",      "label": "Other" }
+        ],
+        "min_selections": 0,
+        "max_selections": null
+      }
+    },
+    {
+      "text": "Which cloud platforms do you use?",
+      "description": null,
+      "type": "multi_choice",
+      "is_required": false,
+      "order_index": 16,
+      "profile_field": null,
+      "options": {
+        "options": [
+          { "key": "aws",            "label": "AWS" },
+          { "key": "gcp",            "label": "Google Cloud" },
+          { "key": "azure",          "label": "Azure" },
+          { "key": "vercel_netlify", "label": "Vercel / Netlify" },
+          { "key": "digitalocean",   "label": "DigitalOcean" },
+          { "key": "render_railway", "label": "Render / Railway" },
+          { "key": "local_hosting",  "label": "Local Nigerian hosting" },
+          { "key": "none",           "label": "None" },
+          { "key": "other",          "label": "Other" }
+        ],
+        "min_selections": 0,
+        "max_selections": null
+      }
+    },
+    {
+      "text": "How often do you use AI coding assistants?",
+      "description": null,
+      "type": "single_choice",
+      "is_required": true,
+      "order_index": 17,
+      "profile_field": null,
+      "options": [
+        { "key": "daily",        "label": "Daily" },
+        { "key": "weekly",       "label": "A few times a week" },
+        { "key": "occasionally", "label": "Occasionally" },
+        { "key": "tried",        "label": "Tried them, don't use them" },
+        { "key": "never",        "label": "Never" }
+      ]
+    }
+  ]
+}

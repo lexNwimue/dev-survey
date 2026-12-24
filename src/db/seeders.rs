@@ -1,7 +1,16 @@
+use std::{fs, io, vec};
+
 use chrono::{Datelike, Days, Utc};
 use sea_orm::{ActiveModelTrait, ActiveValue::Set, DatabaseConnection, DbErr};
 
 use crate::entities::surveys::{self, Entity as Survey};
+
+struct SectionsWithQuestions {
+  title: String,
+  description: String,
+  order_index: u8,
+  questions: 
+}
 
 pub async fn seed_db(db: &DatabaseConnection) -> Result<(), DbErr> {
     let now = Utc::now();
@@ -26,5 +35,19 @@ pub async fn seed_db(db: &DatabaseConnection) -> Result<(), DbErr> {
 
         tracing::debug!("Insert survey {:?}", survey);
     }
+    Ok(())
+}
+
+async fn seed_sections_and_questions() -> Result<(), io::Error> {
+    let all_seed_data = fs::read_dir("./seeds")?;
+    let section_with_questions: Vec<SectionsWithQuestions>  = vec![];
+    for entry in all_seed_data {
+        let entry = entry?;
+        let path = entry.path();
+        if !path.is_dir() {
+
+        }
+    }
+
     Ok(())
 }

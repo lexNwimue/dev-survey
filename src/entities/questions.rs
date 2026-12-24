@@ -23,6 +23,8 @@ pub struct Model {
     pub order_index: i32,
     pub created_at: DateTimeWithTimeZone,
     pub updated_at: DateTimeWithTimeZone,
+    pub description: Option<String>,
+    pub profile_field: Option<String>,
     #[sea_orm(has_many)]
     pub responses: HasMany<super::responses::Entity>,
     #[sea_orm(
