@@ -1,14 +1,24 @@
 use axum::{Json, Router, extract::State, routing::get};
 use chrono::{Days, Utc};
-use sea_orm::{ActiveModelTrait, ActiveValue::Set, EntityTrait, QueryOrder};
+use sea_orm::{ActiveModelTrait, ActiveValue::Set, EntityTrait, QueryFilter, QueryOrder};
 use validator::Validate;
 
 use crate::{
-    dtos::survey_dto::CreateSurveyRequest, entities::surveys::{self, Entity as Survey, Model}, errors::ApiError, state::{AppJson, SharedState},
+    dtos::survey_dto::{CreateSurveyRequest, GetSectionWithQuestions},
+    entities::{
+        questions::{self, Entity as Question},
+        sections::{self, Entity as Section},
+        surveys::{self, Entity as Survey, Model},
+    },
+    enums::survey_status::SurveyStatus,
+    errors::ApiError,
+    state::{AppJson, SharedState},
 };
 
 pub fn survey_routes() -> Router<SharedState> {
-    Router::new().route("/surveys", get(get_surveys).post(create_survey))
+    Router::new()
+        .route("/surveys", get(get_surveys).post(create_survey))
+        .route("/sections", get(get_sections_with_questions))
 }
 
 pub async fn get_surveys(
@@ -67,4 +77,32 @@ pub async fn create_survey(
     let survey = survey.insert(&app_state.db).await?;
 
     Ok(Json(survey))
+}
+
+pub async fn get_sections_with_questions(
+    State(app_state): State<SharedState>,
+) -> Result<Json<Vec<GetSectionWithQuestions>>, ApiError> {
+    let active_survey = Survey::find()
+        .filter(surveys::COLUMN.status.eq(SurveyStatus::Active.as_str()))
+        .one(&app_state.db)
+        .await?;
+
+    if let None = active_survey {
+        return Ok(Json(vec![]));
+    }
+
+    let sections_with_questions = Section::find()
+        .filter(sections::COLUMN.survey_id.eq(active_survey.unwrap().id))
+        .order_by_asc(sections::COLUMN.order_index)
+        .find_with_related(Question)
+        .order_by_asc(questions::COLUMN.order_index)
+        .all(&app_state.db)
+        .await?;
+
+    let response_body = sections_with_questions
+        .into_iter()
+        .map(|(section, questions)| GetSectionWithQuestions { section, questions })
+        .collect();
+
+    Ok(Json(response_body))
 }

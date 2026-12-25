@@ -7,7 +7,7 @@
       "text": "What is your primary programming language?",
       "description": "The language you use most in your day-to-day work.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 12,
       "profile_field": "primary_language",
       "options": [
@@ -31,7 +31,7 @@
       "text": "Which other languages do you use regularly?",
       "description": null,
       "type": "multi_choice",
-      "is_required": false,
+      "required": false,
       "order_index": 13,
       "profile_field": null,
       "options": {
@@ -59,7 +59,7 @@
       "text": "Which frameworks and libraries do you use regularly?",
       "description": null,
       "type": "multi_choice",
-      "is_required": false,
+      "required": false,
       "order_index": 14,
       "profile_field": null,
       "options": {
@@ -86,7 +86,7 @@
       "text": "Which databases do you use regularly?",
       "description": null,
       "type": "multi_choice",
-      "is_required": false,
+      "required": false,
       "order_index": 15,
       "profile_field": null,
       "options": {
@@ -108,7 +108,7 @@
       "text": "Which cloud platforms do you use?",
       "description": null,
       "type": "multi_choice",
-      "is_required": false,
+      "required": false,
       "order_index": 16,
       "profile_field": null,
       "options": {
@@ -131,7 +131,7 @@
       "text": "How often do you use AI coding assistants?",
       "description": null,
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 17,
       "profile_field": null,
       "options": [

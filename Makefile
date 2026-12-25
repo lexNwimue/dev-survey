@@ -1,4 +1,5 @@
-
+include .env
+export
 
 dev:	
 	cargo watch -q -c -x run
@@ -15,3 +16,9 @@ db-generate:
 
 db-migrate-down:
 	sea-orm-cli migrate down
+
+db-unseed:
+	psql "$(DATABASE_URL)" -c "DELETE FROM surveys WHERE year = EXTRACT(YEAR FROM now());"
+
+format: 
+	cargo fmt --all

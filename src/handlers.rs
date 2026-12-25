@@ -13,7 +13,6 @@ use tower_http::{
 pub mod survey;
 
 pub fn all_routes() -> Router<SharedState> {
-
     let api: Router<SharedState> = Router::new().merge(survey_routes());
     Router::new()
         .nest("/api/v1", api)

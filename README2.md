@@ -132,7 +132,7 @@ The schema is defined by the SeaORM migrations in `migration/src/`, which are th
 The migrations do not yet fully match this spec. Outstanding differences:
 
 - `surveys`: no `published_at`, `welcome_message`, `thank_you_message`, or `estimated_minutes` columns yet.
-- `questions`: has `required` instead of `is_required`, and no `description` or `profile_field` columns yet.
+- `questions`: has `required` instead of `required`, and no `description` or `profile_field` columns yet.
 - `updated_at` triggers: only `surveys` has one. The `add_updated_at_trigger()` helper in `migration/src/helpers.rs` exists for the other tables but is not called yet.
 
 ### Conventions
@@ -276,7 +276,7 @@ CREATE TABLE questions (
     type          TEXT NOT NULL
                       CHECK (type IN ('single_choice', 'multi_choice', 'text', 'scale')),
     options       JSONB,
-    is_required   BOOLEAN NOT NULL DEFAULT TRUE,
+    required   BOOLEAN NOT NULL DEFAULT TRUE,
     order_index   INTEGER NOT NULL,
     profile_field TEXT,
     created_at    TIMESTAMPTZ NOT NULL DEFAULT NOW(),
@@ -293,7 +293,7 @@ BEFORE UPDATE ON questions
 FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 ```
 
-`description` is optional helper text displayed below the question text in the frontend. `is_required` replaces the previous `required` column — naming is consistent with the skip mechanic. `profile_field` is a nullable TEXT column populated from the section seed files in `src/seeds/`. When non-null, it identifies which column on the `users` table to update in the dual-write transaction. `survey_id` is a denormalisation for query convenience. `order_index` is unique across the entire survey.
+`description` is optional helper text displayed below the question text in the frontend. `required` replaces the previous `required` column — naming is consistent with the skip mechanic. `profile_field` is a nullable TEXT column populated from the section seed files in `src/seeds/`. When non-null, it identifies which column on the `users` table to update in the dual-write transaction. `survey_id` is a denormalisation for query convenience. `order_index` is unique across the entire survey.
 
 **Options JSONB shapes:**
 
@@ -816,7 +816,7 @@ Each variant maps to an HTTP status code:
 
 ### `GET /surveys/:slug`
 
-Returns survey metadata including `welcome_message`, `thank_you_message`, `estimated_minutes`, and `total_questions` (computed from the question count). Questions are nested under their sections. Both sections and questions include `order_index` for reliable frontend sorting. Each question includes its `description`, `is_required`, and the fully typed `options` shape for its kind.
+Returns survey metadata including `welcome_message`, `thank_you_message`, `estimated_minutes`, and `total_questions` (computed from the question count). Questions are nested under their sections. Both sections and questions include `order_index` for reliable frontend sorting. Each question includes its `description`, `required`, and the fully typed `options` shape for its kind.
 
 ### `POST /surveys/:slug/start`
 
@@ -991,7 +991,7 @@ pub async fn skip_question(
 ) -> Result<SkipResult, ApiError> {
     let txn = db.begin().await?; // DatabaseTransaction: pass &txn to every query below
 
-    // 1. Fetch the question — verify it belongs to this survey and is_required = false
+    // 1. Fetch the question — verify it belongs to this survey and required = false
     // 2. Advance current_question_order on user_surveys
     // 3. Check if this is the last question
     // 4. If last, set user_surveys status = 'complete' and completed_at = NOW()
@@ -1058,7 +1058,7 @@ Seed data lives in `src/seeds/`, split into one survey file plus one file per se
       "text": "What is your primary job role?",
       "description": "Select the role that best describes your main day-to-day work.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 1,
       "profile_field": "job_role",
       "options": [
@@ -1071,7 +1071,7 @@ Seed data lives in `src/seeds/`, split into one survey file plus one file per se
       "text": "Which state are you based in?",
       "description": null,
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 2,
       "profile_field": "state",
       "options": [
@@ -1084,7 +1084,7 @@ Seed data lives in `src/seeds/`, split into one survey file plus one file per se
       "text": "How would you rate your satisfaction with the Nigerian developer ecosystem?",
       "description": "1 = Very unsatisfied, 10 = Very satisfied",
       "type": "scale",
-      "is_required": false,
+      "required": false,
       "order_index": 3,
       "profile_field": null,
       "options": {
@@ -1098,7 +1098,7 @@ Seed data lives in `src/seeds/`, split into one survey file plus one file per se
       "text": "What is one thing you wish more people knew about being a developer in Nigeria?",
       "description": null,
       "type": "text",
-      "is_required": false,
+      "required": false,
       "order_index": 4,
       "profile_field": null,
       "options": {

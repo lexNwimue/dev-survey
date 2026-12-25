@@ -7,7 +7,7 @@
       "text": "What is your highest level of education?",
       "description": null,
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 18,
       "profile_field": "education_level",
       "options": [
@@ -25,7 +25,7 @@
       "text": "Did you study a computing-related course?",
       "description": "For example Computer Science, Software Engineering or Information Technology.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 19,
       "profile_field": null,
       "options": [
@@ -38,7 +38,7 @@
       "text": "What is your NYSC status?",
       "description": null,
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 20,
       "profile_field": "nysc_status",
       "options": [
@@ -53,7 +53,7 @@
       "text": "How did you learn to code?",
       "description": null,
       "type": "multi_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 21,
       "profile_field": null,
       "options": {
@@ -74,7 +74,7 @@
       "text": "What is your gender?",
       "description": null,
       "type": "single_choice",
-      "is_required": false,
+      "required": false,
       "order_index": 22,
       "profile_field": "gender",
       "options": [

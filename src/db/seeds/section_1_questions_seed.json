@@ -7,7 +7,7 @@
       "text": "What is your age range?",
       "description": null,
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 1,
       "profile_field": "age_range",
       "options": [
@@ -23,7 +23,7 @@
       "text": "What is your state of origin?",
       "description": "The state you are indigeneous to.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 2,
       "profile_field": "state_of_origin",
       "options": [
@@ -69,7 +69,7 @@
       "text": "What is your state of residence?",
       "description": "The state you currently live and work in.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 3,
       "profile_field": "state_of_residence",
       "options": [
@@ -115,7 +115,7 @@
       "text": "How many years of professional experience do you have?",
       "description": "Count from when you first wrote code professionally, including internships.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 4,
       "profile_field": "experience_range",
       "options": [
@@ -131,7 +131,7 @@
       "text": "Which of the following best describes you today?",
       "description": "For the purpose of this survey, a developer is someone who writes code.",
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 5,
       "profile_field": "developer_status",
       "options": [

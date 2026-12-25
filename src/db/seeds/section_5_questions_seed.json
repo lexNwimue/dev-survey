@@ -7,7 +7,7 @@
       "text": "How satisfied are you with the Nigerian developer ecosystem?",
       "description": null,
       "type": "scale",
-      "is_required": false,
+      "required": false,
       "order_index": 23,
       "profile_field": null,
       "options": {
@@ -21,7 +21,7 @@
       "text": "What are the biggest challenges you face as a developer?",
       "description": "Select up to three.",
       "type": "multi_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 24,
       "profile_field": null,
       "options": {
@@ -44,7 +44,7 @@
       "text": "Are you planning to relocate abroad in the next two years?",
       "description": null,
       "type": "single_choice",
-      "is_required": true,
+      "required": true,
       "order_index": 25,
       "profile_field": null,
       "options": [
@@ -59,7 +59,7 @@
       "text": "How likely are you to recommend a tech career to a young Nigerian?",
       "description": null,
       "type": "scale",
-      "is_required": false,
+      "required": false,
       "order_index": 26,
       "profile_field": null,
       "options": {
@@ -73,7 +73,7 @@
       "text": "What is one thing you wish more people knew about being a developer in Nigeria?",
       "description": null,
       "type": "text",
-      "is_required": false,
+      "required": false,
       "order_index": 27,
       "profile_field": null,
       "options": {
